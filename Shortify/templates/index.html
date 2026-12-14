@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+      <meta charset="UTF-8">
+      <title>Скорочувач посилань</title>
+<style>
+          * {
+              box-sizing: border-box;
+          }
+
+          body {
+              font-family: system-ui, -apple-system, sans-serif;
+              background: #f4f6f8;
+              color: #1f2937;
+              margin: 0;
+              min-height: 100vh;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              padding: 16px;
+          }
+
+          body > div {
+              background: #ffffff;
+              width: 100%;
+              max-width: 460px;
+              padding: 28px;
+              border-radius: 12px;
+              box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+          }
+
+          h1 {
+              margin: 0 0 20px;
+              font-size: 22px;
+              text-align: center;
+          }
+
+          #shortifyForm {
+              display: flex;
+              gap: 8px;
+          }
+
+          #longUrl {
+              flex: 1;
+              padding: 10px 12px;
+              font-size: 15px;
+              border: 1px solid #d1d5db;
+              border-radius: 8px;
+              outline: none;
+          }
+
+          #longUrl:focus {
+              border-color: #2563eb;
+          }
+
+          button {
+              padding: 10px 16px;
+              font-size: 15px;
+              font-weight: 500;
+              border: none;
+              border-radius: 8px;
+              cursor: pointer;
+              background: #2563eb;
+              color: #ffffff;
+          }
+
+          button:hover {
+              background: #1d4ed8;
+          }
+
+          #shortLink {
+              display: block;
+              margin-top: 16px;
+              padding: 10px 12px;
+              background: #eff6ff;
+              color: #1d4ed8;
+              border-radius: 8px;
+              text-decoration: none;
+              word-break: break-all;
+              font-size: 15px;
+          }
+
+          #shortLink:hover {
+              text-decoration: underline;
+          }
+
+          #shortLink:empty {
+              display: none;
+          }
+
+          #shortLink[href=""] {
+              background: #fef2f2;
+              color: #dc2626;
+              pointer-events: none;
+          }
+
+          #copyBtn {
+              margin-top: 10px;
+              width: 100%;
+              background: #e5e7eb;
+              color: #111827;
+          }
+
+          #copyBtn:hover {
+              background: #d1d5db;
+          }
+
+          #shortLink:empty + #copyBtn,
+          #shortLink[href=""] + #copyBtn {
+              display: none;
+          }
+      </style>
+  </head>
+  <body>
+    <div>
+    <h1>Скорочувач посиланнь</h1>
+        <form id="shortifyForm">
+            <input
+               type="url"
+               id="longUrl"
+               placeholder="https://example.com/very-long-link"
+               required
+            >
+         <button type="submit">Скоротити</button>
+        </form>
+        <a id="shortLink" href=""></a>
+        <button type="button" id="copyBtn">Копіювати</button>
+    </div>
+    <script>
+        const form = document.getElementById("shortifyForm")
+        const shortLink = document.getElementById("shortLink")
+        const copyBtn = document.getElementById("copyBtn")
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault()
+            const longUrl = document.getElementById("longUrl")
+            console.log(longUrl.value)
+            try {
+                const response = await fetch("/Shortify",
+                    {
+                        method: "POST",
+                        headers: {"Content-Type": "application/json"},
+                        body: JSON.stringify({"website": longUrl.value})
+                    })
+                if (!response.ok) {
+                    shortLink.textContent = "Помилка: невірне посилання"
+                    shortLink.href = ""
+                    return;
+                }
+                const data = await response.json()
+                shortLink.href = data.short_url
+                shortLink.textContent = data.short_url
+            } catch (error){shortLink.href=""; shortLink.textContent="Помилка з'єднання із сервером"}
+        })
+        copyBtn.addEventListener("click", async () => {
+            if (!shortLink.textContent) return
+            await navigator.clipboard.writeText(shortLink.textContent)
+            copyBtn.textContent = "Скопійовано!"
+            setTimeout(() => { copyBtn.textContent = "Копіювати"}, 2000)
+        })
+    </script>
+  </body>
+</html>
